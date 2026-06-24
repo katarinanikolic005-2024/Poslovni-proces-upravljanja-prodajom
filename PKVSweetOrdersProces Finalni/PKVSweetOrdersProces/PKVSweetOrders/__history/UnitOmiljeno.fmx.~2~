@@ -1,0 +1,120 @@
+object frmOmiljeno: TfrmOmiljeno
+  Left = 0
+  Top = 0
+  Caption = 'Form4'
+  ClientHeight = 600
+  ClientWidth = 412
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object layHeader: TLayout
+    Align = Top
+    Size.Width = 412.000000000000000000
+    Size.Height = 50.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    object btnNazad: TSpeedButton
+      Align = Left
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 48.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      Text = '<'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object lblNaslov: TLabel
+      Align = Client
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 364.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Omiljeno'
+      TabOrder = 1
+    end
+  end
+  object layNav: TLayout
+    Align = Bottom
+    Position.Y = 540.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 60.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object sbtnKorpa: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 168.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Korpa'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnOmiljeno: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 239.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Omiljeno'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnPocetna: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 8.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Pocetna'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnProfil: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 323.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Profil'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnProizvodi: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 96.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Proizvodi'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+  end
+  object vsStavke: TVertScrollBox
+    Align = Client
+    Size.Width = 412.000000000000000000
+    Size.Height = 430.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    Viewport.Width = 412.000000000000000000
+    Viewport.Height = 430.000000000000000000
+  end
+  object layDno: TLayout
+    Align = Bottom
+    Position.Y = 480.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 60.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object btnDodajUKorpu: TButton
+      Align = Client
+      StyledSettings = [Family, FontColor]
+      Margins.Left = 8.000000000000000000
+      Margins.Top = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Margins.Bottom = 8.000000000000000000
+      Size.Width = 396.000000000000000000
+      Size.Height = 44.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      Text = 'Dodaj sve u korpu'
+      TextSettings.Font.Size = 15.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+  end
+end

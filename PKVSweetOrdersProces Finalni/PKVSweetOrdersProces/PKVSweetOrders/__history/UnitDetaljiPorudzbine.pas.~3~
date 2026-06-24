@@ -1,0 +1,39 @@
+unit UnitDetaljiPorudzbine;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  FMX.Controls.Presentation, FMX.StdCtrls, FMX.Layouts, FMX.Objects;
+
+type
+  TfrmDetaljiPorudzbine = class(TForm)
+    layHeader: TLayout;
+    btnNazad: TSpeedButton;
+    lblNaslov: TLabel;
+    vsStavke: TVertScrollBox;
+    layDno: TLayout;
+    recDno: TRectangle;
+    lblIsporukaLabel: TLabel;
+    lblIsporukaVrednost: TLabel;
+    lblPlacanjeLabel: TLabel;
+    lblPlacanjeVrednost: TLabel;
+    lblDostavaLabel: TLabel;
+    lblDostavaVrednost: TLabel;
+    lblUkupnoLabel: TLabel;
+    lblUkupnoVrednosti: TLabel;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmDetaljiPorudzbine: TfrmDetaljiPorudzbine;
+
+implementation
+
+{$R *.fmx}
+
+end.

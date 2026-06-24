@@ -1,0 +1,37 @@
+unit UnitKorpa;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.StdCtrls,
+  FMX.Controls.Presentation, FMX.Layouts;
+
+type
+  TfrmKorpa = class(TForm)
+    layHeader: TLayout;
+    btnNazad: TSpeedButton;
+    lblNaslov: TLabel;
+    layNav: TLayout;
+    btnNaruci: TButton;
+    layDno: TLayout;
+    sbtnOmiljeno: TSpeedButton;
+    sbtnProfil: TSpeedButton;
+    sbtnPocetna: TSpeedButton;
+    sbtnProizvodi: TSpeedButton;
+    sbtnKorpa: TSpeedButton;
+    vsStavke: TVertScrollBox;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmKorpa: TfrmKorpa;
+
+implementation
+
+{$R *.fmx}
+
+end.

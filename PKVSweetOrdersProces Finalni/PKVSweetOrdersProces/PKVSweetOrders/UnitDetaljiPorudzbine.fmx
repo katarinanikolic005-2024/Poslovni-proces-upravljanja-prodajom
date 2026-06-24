@@ -1,0 +1,121 @@
+object frmDetaljiPorudzbine: TfrmDetaljiPorudzbine
+  Left = 0
+  Top = 0
+  Caption = 'Form10'
+  ClientHeight = 600
+  ClientWidth = 412
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnShow = FormShow
+  DesignerMasterStyle = 0
+  object layHeader: TLayout
+    Align = Top
+    Size.Width = 412.000000000000000000
+    Size.Height = 56.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object btnNazad: TSpeedButton
+      Align = Left
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 48.000000000000000000
+      Size.Height = 56.000000000000000000
+      Size.PlatformDefault = False
+      Text = '<'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = btnNazadClick
+    end
+    object lblNaslov: TLabel
+      Align = Client
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 364.000000000000000000
+      Size.Height = 56.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Detalji porudzbine'
+      TabOrder = 1
+    end
+  end
+  object vsStavke: TVertScrollBox
+    Align = Client
+    Size.Width = 412.000000000000000000
+    Size.Height = 394.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    Viewport.Width = 412.000000000000000000
+    Viewport.Height = 394.000000000000000000
+  end
+  object layDno: TLayout
+    Align = Bottom
+    Position.Y = 450.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 150.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object recDno: TRectangle
+      Align = Client
+      Fill.Color = claWhite
+      Size.Width = 412.000000000000000000
+      Size.Height = 150.000000000000000000
+      Size.PlatformDefault = False
+      object lblIsporukaLabel: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 10.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Isporuka'
+        TabOrder = 0
+      end
+      object lblIsporukaVrednost: TLabel
+        Position.X = 200.000000000000000000
+        Position.Y = 10.000000000000000000
+        Text = '-'
+        TabOrder = 1
+      end
+      object lblPlacanjeLabel: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 38.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Placanje'
+        TabOrder = 2
+      end
+      object lblPlacanjeVrednost: TLabel
+        Position.X = 200.000000000000000000
+        Position.Y = 38.000000000000000000
+        Text = '-'
+        TabOrder = 3
+      end
+      object lblDostavaLabel: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 66.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Dostava'
+        TabOrder = 4
+      end
+      object lblDostavaVrednost: TLabel
+        Position.X = 200.000000000000000000
+        Position.Y = 66.000000000000000000
+        Text = '0 din'
+        TabOrder = 5
+      end
+      object lblUkupnoLabel: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 100.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Ukupno'
+        TabOrder = 6
+      end
+      object lblUkupnoVrednost: TLabel
+        Position.X = 160.000000000000000000
+        Position.Y = 100.000000000000000000
+        Text = '0 din'
+        TabOrder = 7
+      end
+    end
+  end
+end

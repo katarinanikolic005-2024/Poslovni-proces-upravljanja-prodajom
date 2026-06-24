@@ -1,0 +1,90 @@
+unit UnitLogin;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  FMX.StdCtrls, FMX.Controls.Presentation, FMX.Edit, FMX.Objects,
+  FMX.Layouts;
+
+type
+  TfrmLogin = class(TForm)
+    lblTitle: TLabel;
+    edtEmail: TEdit;
+    edtPassword: TEdit;
+    btnShowPassword: TSpeedButton;
+    btnLogin: TButton;
+    btnCreateAccount: TButton;
+    procedure btnShowPasswordClick(Sender: TObject);
+    procedure btnLoginClick(Sender: TObject);
+    procedure btnCreateAccountClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmLogin: TfrmLogin;
+
+implementation
+
+{$R *.fmx}
+
+uses
+  UnitDataModule, UnitMain, UnitRegister;
+
+procedure TfrmLogin.FormCreate(Sender: TObject);
+begin
+  edtPassword.Password := True;
+  edtPassword.MaxLength := 8;
+end;
+
+procedure TfrmLogin.btnShowPasswordClick(Sender: TObject);
+begin
+  edtPassword.Password := not edtPassword.Password;
+end;
+
+procedure TfrmLogin.btnLoginClick(Sender: TObject);
+begin
+  if Trim(edtEmail.Text) = '' then
+  begin
+    ShowMessage('Trebate da ukucate email!');
+    edtEmail.SetFocus;
+    Exit;
+  end;
+
+  if Trim(edtPassword.Text) = '' then
+  begin
+    ShowMessage('Trebate da unesete lozinku!');
+    edtPassword.SetFocus;
+    Exit;
+  end;
+
+  // Pokusaj prijave preko baze
+  if dmPKV.PrijavaKorisnika(Trim(edtEmail.Text), Trim(edtPassword.Text)) then
+  begin
+    ShowMessage('Uspesno prijavljeni!');
+    edtEmail.Text := '';
+    edtPassword.Text := '';
+
+    if not Assigned(frmMain) then
+      Application.CreateForm(TfrmMain, frmMain);
+    frmMain.Show;
+    Self.Hide;
+  end
+  else
+    ShowMessage('Pogresan email ili lozinka!');
+end;
+
+procedure TfrmLogin.btnCreateAccountClick(Sender: TObject);
+begin
+  if not Assigned(frmRegister) then
+    Application.CreateForm(TfrmRegister, frmRegister);
+  frmRegister.Show;
+  Self.Hide;
+end;
+
+end.

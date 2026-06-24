@@ -1,0 +1,203 @@
+object frmProfil: TfrmProfil
+  Left = 0
+  Top = 0
+  Caption = 'Form8'
+  ClientHeight = 600
+  ClientWidth = 412
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object layHeader: TLayout
+    Align = Top
+    Size.Width = 412.000000000000000000
+    Size.Height = 56.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object lblNaslov: TLabel
+      Align = Client
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 412.000000000000000000
+      Size.Height = 56.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Profil'
+      TabOrder = 0
+    end
+  end
+  object layAvatarSec: TLayout
+    Align = Top
+    Position.Y = 56.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 120.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object circleAvatar: TCircle
+      Fill.Color = xFFE91E63
+      Position.X = 147.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 80.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+    end
+    object lblImeKorisnika: TLabel
+      Position.X = 100.000000000000000000
+      Position.Y = 83.000000000000000000
+      Size.Width = 175.000000000000000000
+      Size.Height = 20.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.HorzAlign = Center
+      Text = 'Korisnik'
+      TabOrder = 1
+    end
+    object lblEmail: TLabel
+      Position.X = 75.000000000000000000
+      Position.Y = 98.000000000000000000
+      Size.Width = 225.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.HorzAlign = Center
+      Text = 'email@gmail.com'
+      TabOrder = 2
+    end
+  end
+  object layOpcije: TVertScrollBox
+    Align = Client
+    Size.Width = 412.000000000000000000
+    Size.Height = 364.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    Viewport.Width = 412.000000000000000000
+    Viewport.Height = 364.000000000000000000
+    object btnPorudzbine: TButton
+      Align = Top
+      StyledSettings = [Family, Size, FontColor]
+      Margins.Left = 12.000000000000000000
+      Margins.Top = 6.000000000000000000
+      Margins.Right = 12.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 388.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      Text = 'Porudzbine'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object btnLicniPodaci: TButton
+      Align = Top
+      StyledSettings = [Family, Size, FontColor]
+      Margins.Left = 12.000000000000000000
+      Margins.Top = 6.000000000000000000
+      Margins.Right = 12.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 64.000000000000000000
+      Size.Width = 388.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+      Text = 'Licni podaci'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object btnAdresa: TButton
+      Align = Top
+      StyledSettings = [Family, Size, FontColor]
+      Margins.Left = 12.000000000000000000
+      Margins.Top = 6.000000000000000000
+      Margins.Right = 12.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 122.000000000000000000
+      Size.Width = 388.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 2
+      Text = 'Adresa'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object btnNacinPlacanja: TButton
+      Align = Top
+      StyledSettings = [Family, Size, FontColor]
+      Margins.Left = 12.000000000000000000
+      Margins.Top = 6.000000000000000000
+      Margins.Right = 12.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 180.000000000000000000
+      Size.Width = 388.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 3
+      Text = 'Nacin placanja'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object btnOdjava: TButton
+      Align = Top
+      StyledSettings = [Family, Size, FontColor]
+      Margins.Left = 12.000000000000000000
+      Margins.Top = 18.000000000000000000
+      Margins.Right = 12.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 250.000000000000000000
+      Size.Width = 388.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 4
+      Text = 'Sign Out'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+  end
+  object layBottom: TLayout
+    Align = Bottom
+    Position.Y = 540.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 60.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    object sbtnOmiljeno: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 239.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Omiljeno'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnProfil: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 323.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Profil'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnPocetna: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 8.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Pocetna'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnProizvodi: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 96.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Proizvodi'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object sbtnKorpa: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 168.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Korpa'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+  end
+end

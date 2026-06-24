@@ -1,0 +1,202 @@
+object frmPlacanje: TfrmPlacanje
+  Left = 0
+  Top = 0
+  Caption = 'Form5'
+  ClientHeight = 600
+  ClientWidth = 412
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object layHeader: TLayout
+    Align = Top
+    Size.Width = 412.000000000000000000
+    Size.Height = 56.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object btnNazad: TSpeedButton
+      Align = Left
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 48.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      Text = '<'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+    object lblNaslov: TLabel
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 121.000000000000000000
+      Position.Y = 8.000000000000000000
+      Size.Width = 169.000000000000000000
+      Size.Height = 29.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Placanje'
+      TabOrder = 1
+    end
+    object lblLokacija: TLabel
+      Align = Bottom
+      StyledSettings = [Family, Size, FontColor]
+      Position.Y = 38.000000000000000000
+      Size.Width = 412.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Kragujevac, Srbija'
+      TabOrder = 2
+    end
+  end
+  object vsStavke: TVertScrollBox
+    Align = Top
+    Position.Y = 56.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 220.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    Viewport.Width = 412.000000000000000000
+    Viewport.Height = 220.000000000000000000
+  end
+  object layIsporuka: TLayout
+    Align = Top
+    Position.Y = 276.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 160.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object recIsporuka: TRectangle
+      Align = Client
+      Fill.Color = claWhitesmoke
+      Size.Width = 412.000000000000000000
+      Size.Height = 160.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+      object lblIsporukaHeader: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 10.000000000000000000
+        Size.Width = 120.000000000000000000
+        Size.Height = 24.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Isporuka'
+        TabOrder = 0
+      end
+      object recPreuzimanje: TRectangle
+        Fill.Color = claWhitesmoke
+        Position.X = -56.000000000000000000
+        Position.Y = 38.000000000000000000
+        Size.Width = 516.000000000000000000
+        Size.Height = 50.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFFCFC9C9
+        object lblPreuzimanje: TLabel
+          StyledSettings = [Family, Size, FontColor]
+          Position.X = 72.000000000000000000
+          Position.Y = -6.000000000000000000
+          Size.Width = 120.000000000000000000
+          Size.Height = 50.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Font.StyleExt = {00070000000000000004000000}
+          Text = 'Preuzimanje'
+          TabOrder = 0
+        end
+        object lblPreuzimanjeOpis: TLabel
+          Position.X = 72.000000000000000000
+          Position.Y = 28.000000000000000000
+          Text = 'lblPreuzimanjeOpis'
+          TabOrder = 1
+        end
+      end
+      object recDostava: TRectangle
+        Fill.Color = claWhitesmoke
+        Position.X = -16.000000000000000000
+        Position.Y = 87.000000000000000000
+        Size.Width = 441.000000000000000000
+        Size.Height = 50.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFFCFC9C9
+        object lblDostava: TLabel
+          StyledSettings = [Family, Size, FontColor]
+          Position.X = 32.000000000000000000
+          Position.Y = 8.000000000000000000
+          TextSettings.Font.StyleExt = {00070000000000000004000000}
+          Text = 'lblDostava'
+          TabOrder = 0
+        end
+        object lblDostavaOpis: TLabel
+          Position.X = 32.000000000000000000
+          Position.Y = 28.000000000000000000
+          Text = 'lblDostavaOpis'
+          TabOrder = 1
+        end
+      end
+    end
+  end
+  object layPlacanje: TLayout
+    Align = Top
+    Position.Y = 436.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 140.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 4
+    object recPlacanje: TRectangle
+      Align = Client
+      Fill.Color = claWhitesmoke
+      Size.Width = 412.000000000000000000
+      Size.Height = 140.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+      object lblPlacanjeHeader: TLabel
+        StyledSettings = [Family, Size, FontColor]
+        Position.X = 16.000000000000000000
+        Position.Y = 10.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        Text = 'Placanje'
+        TabOrder = 0
+      end
+      object recGotovina: TRectangle
+        Fill.Color = claWhitesmoke
+        Position.X = -16.000000000000000000
+        Position.Y = 38.000000000000000000
+        Size.Width = 440.000000000000000000
+        Size.Height = 40.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFFCFC9C9
+        object lblGotovina: TLabel
+          Align = Client
+          StyledSettings = [Family, Size, FontColor]
+          Margins.Left = 32.000000000000000000
+          Size.Width = 408.000000000000000000
+          Size.Height = 40.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Font.StyleExt = {00070000000000000004000000}
+          Text = 'Gotovina'
+          TabOrder = 0
+        end
+      end
+      object recKartica: TRectangle
+        Fill.Color = claWhitesmoke
+        Position.X = -16.000000000000000000
+        Position.Y = 77.000000000000000000
+        Size.Width = 428.000000000000000000
+        Size.Height = 40.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFFCFC9C9
+        object lblKartica: TLabel
+          Align = Client
+          StyledSettings = [Family, Size, FontColor]
+          Margins.Left = 32.000000000000000000
+          Size.Width = 396.000000000000000000
+          Size.Height = 40.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Font.StyleExt = {00070000000000000004000000}
+          Text = 'Kartica'
+          TabOrder = 0
+        end
+      end
+    end
+  end
+end

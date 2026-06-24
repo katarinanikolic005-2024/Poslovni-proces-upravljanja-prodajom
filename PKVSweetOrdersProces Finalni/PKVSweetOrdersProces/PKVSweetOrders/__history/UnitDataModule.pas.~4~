@@ -1,0 +1,576 @@
+unit UnitDataModule;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FMX.Forms, FMX.Dialogs,
+  Data.DB,
+  FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Error, FireDAC.UI.Intf,
+  FireDAC.Phys.Intf, FireDAC.Stan.Def, FireDAC.Stan.Pool, FireDAC.Stan.Async,
+  FireDAC.Phys, FireDAC.Phys.SQLite, FireDAC.Phys.SQLiteDef,
+  FireDAC.Stan.ExprFuncs, FireDAC.FMXUI.Wait, FireDAC.Comp.Client,
+  FireDAC.Comp.DataSet, FireDAC.DApt.Intf, FireDAC.DApt,
+  FireDAC.Stan.Param, FireDAC.DatS, FireDAC.Phys.SQLiteWrapper.Stat;
+
+type
+  TdmPKV = class(TDataModule)
+    FDConnection: TFDConnection;
+    FDPhysSQLiteDriverLink: TFDPhysSQLiteDriverLink;
+    qryUsers: TFDQuery;
+    qryProizvodi: TFDQuery;
+    qryPorudzbine: TFDQuery;
+    qryOmiljeno: TFDQuery;
+    qryKorpa: TFDQuery;
+    qryPomocna: TFDQuery;
+    procedure DataModuleCreate(Sender: TObject);
+  private
+    procedure KreirajTabele;
+    procedure UbaciTestnePodatke;
+  public
+    CurrentUserID: Integer;
+    CurrentUserRole: string;
+    CurrentUserIme: string;
+    CurrentUserEmail: string;
+
+    // Korisnici
+    function PrijavaKorisnika(const Email, Lozinka: string): Boolean;
+    function RegistracijaKorisnika(const ImePrezime, Email, Lozinka: string): Boolean;
+    procedure Odjava;
+
+    // Proizvodi
+    procedure UcitajProizvode(const Kategorija: string = '');
+
+    // Korpa
+    procedure DodajUKorpu(ProizvodID: Integer; Kolicina: Integer = 1);
+    procedure IzbaciIzKorpe(ProizvodID: Integer);
+    procedure PromeniKolicinuUKorpi(ProizvodID, Kolicina: Integer);
+    procedure UcitajKorpu;
+    procedure IsprazniKorpu;
+    function UkupnaCenaKorpe: Double;
+    function BrojStavkiUKorpi: Integer;
+
+    // Omiljeno
+    procedure DodajUOmiljeno(ProizvodID: Integer);
+    procedure IzbaciIzOmiljenog(ProizvodID: Integer);
+    function JeUOmiljenom(ProizvodID: Integer): Boolean;
+    procedure UcitajOmiljeno;
+
+    // Porudzbine
+    function KreirajPorudzbinu(const NacinPlacanja: string; Dostava: Double): Integer;
+    procedure UcitajPorudzbine;
+    procedure UcitajStavkePorudzbine(PorudzbinaID: Integer);
+  end;
+
+var
+  dmPKV: TdmPKV;
+
+implementation
+
+{%CLASSGROUP 'FMX.Controls.TControl'}
+
+{$R *.dfm}
+
+const
+  BAZA_IME = 'PKV.db';
+
+procedure TdmPKV.DataModuleCreate(Sender: TObject);
+var
+  DBPath: string;
+  DBFolder: string;
+begin
+  // Baza se cuva u folderu gde se nalazi .exe fajl
+  DBFolder := ExtractFilePath(ParamStr(0));
+  DBPath   := DBFolder + BAZA_IME;
+
+  FDConnection.Params.Clear;
+  FDConnection.Params.DriverID := 'SQLite';
+  FDConnection.Params.Values['Database']    := DBPath;
+  FDConnection.Params.Values['LockingMode'] := 'Normal';
+  FDConnection.Params.Values['OpenMode']    := 'CreateUTF8';
+  FDConnection.Params.Values['Synchronous'] := 'Normal';
+
+  try
+    FDConnection.Connected := True;
+    KreirajTabele;
+    UbaciTestnePodatke;
+  except
+    on E: Exception do
+      ShowMessage('Greska pri konekciji na bazu:'#13#10 +
+                  'Putanja: ' + DBPath + #13#10 +
+                  E.Message);
+  end;
+end;
+
+procedure TdmPKV.KreirajTabele;
+begin
+  // Tabela korisnika
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS Korisnici (' +
+    '  ID         INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  ImePrezime TEXT NOT NULL,' +
+    '  Email      TEXT UNIQUE NOT NULL,' +
+    '  Lozinka    TEXT NOT NULL,' +
+    '  Uloga      TEXT DEFAULT "Kupac"' +
+    ');');
+
+  // Tabela proizvoda
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS Proizvodi (' +
+    '  ID         INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  Naziv      TEXT NOT NULL,' +
+    '  Opis       TEXT,' +
+    '  Cena       REAL NOT NULL,' +
+    '  Tezina     TEXT,' +
+    '  Kategorija TEXT,' +
+    '  SlikaPath  TEXT,' +
+    '  Ekskluzivno INTEGER DEFAULT 0,' +
+    '  Popularno  INTEGER DEFAULT 0' +
+    ');');
+
+  // Tabela korpe (jedan red = jedan proizvod u korpi jednog korisnika)
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS Korpa (' +
+    '  ID         INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  KorisnikID INTEGER NOT NULL,' +
+    '  ProizvodID INTEGER NOT NULL,' +
+    '  Kolicina   INTEGER DEFAULT 1,' +
+    '  FOREIGN KEY(KorisnikID) REFERENCES Korisnici(ID),' +
+    '  FOREIGN KEY(ProizvodID) REFERENCES Proizvodi(ID)' +
+    ');');
+
+  // Tabela omiljenih
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS Omiljeno (' +
+    '  ID         INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  KorisnikID INTEGER NOT NULL,' +
+    '  ProizvodID INTEGER NOT NULL,' +
+    '  FOREIGN KEY(KorisnikID) REFERENCES Korisnici(ID),' +
+    '  FOREIGN KEY(ProizvodID) REFERENCES Proizvodi(ID)' +
+    ');');
+
+  // Tabela porudzbina
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS Porudzbine (' +
+    '  ID            INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  KorisnikID    INTEGER NOT NULL,' +
+    '  Datum         DATETIME DEFAULT CURRENT_TIMESTAMP,' +
+    '  Status        TEXT DEFAULT "U podnoshenju",' +
+    '  NacinPlacanja TEXT,' +
+    '  Dostava       REAL DEFAULT 0,' +
+    '  Ukupno        REAL NOT NULL,' +
+    '  FOREIGN KEY(KorisnikID) REFERENCES Korisnici(ID)' +
+    ');');
+
+  // Tabela stavki porudzbine (sta sve je u jednoj porudzbini)
+  FDConnection.ExecSQL(
+    'CREATE TABLE IF NOT EXISTS PorudzbinaStavke (' +
+    '  ID           INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  PorudzbinaID INTEGER NOT NULL,' +
+    '  ProizvodID   INTEGER NOT NULL,' +
+    '  Kolicina     INTEGER DEFAULT 1,' +
+    '  Cena         REAL NOT NULL,' +
+    '  FOREIGN KEY(PorudzbinaID) REFERENCES Porudzbine(ID),' +
+    '  FOREIGN KEY(ProizvodID) REFERENCES Proizvodi(ID)' +
+    ');');
+end;
+
+procedure TdmPKV.UbaciTestnePodatke;
+var
+  qBroj: TFDQuery;
+begin
+  qBroj := TFDQuery.Create(nil);
+  try
+    qBroj.Connection := FDConnection;
+    qBroj.SQL.Text := 'SELECT COUNT(*) AS Br FROM Proizvodi';
+    qBroj.Open;
+
+    // Ako nema proizvoda, ubaci testne
+    if qBroj.FieldByName('Br').AsInteger = 0 then
+    begin
+      FDConnection.ExecSQL(
+        'INSERT INTO Proizvodi (Naziv, Opis, Cena, Tezina, Kategorija, Ekskluzivno, Popularno) VALUES ' +
+        '("Cokoladna torta", "Slasna cokoladna torta sa kremom", 1800, "1kg", "Torte", 1, 1),' +
+        '("Malenjirevi", "Tradicionalni kolac od testa", 800, "500g", "Kolaci", 1, 0),' +
+        '("Tiramisu", "Italijanski desert sa mascarpone kremom", 1500, "800g", "Kolaci", 1, 0),' +
+        '("Krofne", "Sveze pecene krofne sa secerom", 700, "6 komada", "Pecivo", 0, 1),' +
+        '("Vocni cizkejk", "Kremasti cizkejk sa svezim vocem", 1200, "900g", "Kolaci", 0, 1),' +
+        '("Bajadera", "Slatka poslastica od oraha i lesnika", 500, "200g", "Kolaci", 0, 0),' +
+        '("Torta od visanja", "Sveza torta sa pravim visnjama", 1300, "1kg", "Torte", 0, 0),' +
+        '("Pleten kuglof", "Maslan pleten kuglof", 500, "500g", "Pecivo", 0, 0),' +
+        '("Ferero torta", "Torta sa ferero rocher cokoladicama", 650, "1kg", "Torte", 0, 0),' +
+        '("Reneza torta", "Slatka renaza torta sa kremom", 150, "300g", "Torte", 0, 0),' +
+        '("Rocna torta", "Recna rolovana torta", 500, "1kg", "Torte", 0, 0)'
+      );
+    end;
+  finally
+    qBroj.Free;
+  end;
+end;
+
+// ============ KORISNICI ============
+
+function TdmPKV.PrijavaKorisnika(const Email, Lozinka: string): Boolean;
+begin
+  Result := False;
+
+  // Resetuj korisnika na pocetku - uvek!
+  CurrentUserID    := 0;
+  CurrentUserIme   := '';
+  CurrentUserEmail := '';
+  CurrentUserRole  := '';
+
+  // Provera da nisu prazni
+  if (Trim(Email) = '') or (Trim(Lozinka) = '') then
+    Exit;
+
+  try
+    qryUsers.Close;
+    qryUsers.SQL.Text :=
+      'SELECT ID, ImePrezime, Email, Uloga ' +
+      'FROM Korisnici ' +
+      'WHERE LOWER(TRIM(Email)) = LOWER(TRIM(:Email)) ' +
+      'AND TRIM(Lozinka) = TRIM(:Lozinka) ' +
+      'LIMIT 1';
+    qryUsers.ParamByName('Email').AsString   := Trim(Email);
+    qryUsers.ParamByName('Lozinka').AsString := Trim(Lozinka);
+    qryUsers.Open;
+
+    if (not qryUsers.IsEmpty) and (qryUsers.RecordCount > 0) then
+    begin
+      CurrentUserID    := qryUsers.FieldByName('ID').AsInteger;
+      CurrentUserIme   := qryUsers.FieldByName('ImePrezime').AsString;
+      CurrentUserEmail := qryUsers.FieldByName('Email').AsString;
+      CurrentUserRole  := qryUsers.FieldByName('Uloga').AsString;
+
+      if CurrentUserID > 0 then
+        Result := True
+      else
+      begin
+        CurrentUserID := 0;
+        Result := False;
+      end;
+    end;
+
+    qryUsers.Close;
+  except
+    on E: Exception do
+    begin
+      Result := False;
+      CurrentUserID := 0;
+      ShowMessage('Greska pri prijavi:'#13#10 + E.Message);
+    end;
+  end;
+end;
+
+function TdmPKV.RegistracijaKorisnika(const ImePrezime, Email, Lozinka: string): Boolean;
+begin
+  Result := False;
+  try
+    qryPomocna.Close;
+    qryPomocna.SQL.Text := 'INSERT INTO Korisnici (ImePrezime, Email, Lozinka, Uloga) ' +
+                           'VALUES (:Ime, :Email, :Loz, "Kupac")';
+    qryPomocna.ParamByName('Ime').AsString := ImePrezime;
+    qryPomocna.ParamByName('Email').AsString := Email;
+    qryPomocna.ParamByName('Loz').AsString := Lozinka;
+    qryPomocna.ExecSQL;
+    Result := True;
+  except
+    on E: Exception do
+      ShowMessage('Greska pri registraciji: ' + E.Message);
+  end;
+end;
+
+procedure TdmPKV.Odjava;
+begin
+  CurrentUserID    := 0;
+  CurrentUserIme   := '';
+  CurrentUserEmail := '';
+  CurrentUserRole  := '';
+end;
+
+// ============ PROIZVODI ============
+
+procedure TdmPKV.UcitajProizvode(const Kategorija: string = '');
+begin
+  qryProizvodi.Close;
+  if Kategorija = '' then
+    qryProizvodi.SQL.Text := 'SELECT * FROM Proizvodi ORDER BY Naziv'
+  else if Kategorija = 'Ekskluzivno' then
+    qryProizvodi.SQL.Text := 'SELECT * FROM Proizvodi WHERE Ekskluzivno = 1 ORDER BY Naziv'
+  else if Kategorija = 'Popularno' then
+    qryProizvodi.SQL.Text := 'SELECT * FROM Proizvodi WHERE Popularno = 1 ORDER BY Naziv'
+  else
+  begin
+    qryProizvodi.SQL.Text := 'SELECT * FROM Proizvodi WHERE Kategorija = :Kat ORDER BY Naziv';
+    qryProizvodi.ParamByName('Kat').AsString := Kategorija;
+  end;
+  qryProizvodi.Open;
+end;
+
+// ============ KORPA ============
+
+procedure TdmPKV.DodajUKorpu(ProizvodID: Integer; Kolicina: Integer = 1);
+var
+  PostojeciID: Integer;
+  PostojecaKolicina: Integer;
+begin
+  if CurrentUserID = 0 then
+  begin
+    ShowMessage('Morate biti prijavljeni!');
+    Exit;
+  end;
+
+  // Provera da li proizvod vec postoji u korpi
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'SELECT ID, Kolicina FROM Korpa ' +
+                         'WHERE KorisnikID = :KorID AND ProizvodID = :ProID';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+  qryPomocna.Open;
+
+  if not qryPomocna.IsEmpty then
+  begin
+    // Postoji - povecaj kolicinu
+    PostojeciID       := qryPomocna.FieldByName('ID').AsInteger;
+    PostojecaKolicina := qryPomocna.FieldByName('Kolicina').AsInteger;
+    qryPomocna.Close;
+
+    qryPomocna.SQL.Text := 'UPDATE Korpa SET Kolicina = :NovaKol WHERE ID = :ID';
+    qryPomocna.ParamByName('NovaKol').AsInteger := PostojecaKolicina + Kolicina;
+    qryPomocna.ParamByName('ID').AsInteger := PostojeciID;
+    qryPomocna.ExecSQL;
+  end
+  else
+  begin
+    // Ne postoji - ubaci novi red
+    qryPomocna.Close;
+    qryPomocna.SQL.Text := 'INSERT INTO Korpa (KorisnikID, ProizvodID, Kolicina) ' +
+                           'VALUES (:KorID, :ProID, :Kol)';
+    qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+    qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+    qryPomocna.ParamByName('Kol').AsInteger := Kolicina;
+    qryPomocna.ExecSQL;
+  end;
+end;
+
+procedure TdmPKV.IzbaciIzKorpe(ProizvodID: Integer);
+begin
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'DELETE FROM Korpa WHERE KorisnikID = :KorID AND ProizvodID = :ProID';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+  qryPomocna.ExecSQL;
+end;
+
+procedure TdmPKV.PromeniKolicinuUKorpi(ProizvodID, Kolicina: Integer);
+begin
+  if Kolicina <= 0 then
+  begin
+    IzbaciIzKorpe(ProizvodID);
+    Exit;
+  end;
+
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'UPDATE Korpa SET Kolicina = :Kol ' +
+                         'WHERE KorisnikID = :KorID AND ProizvodID = :ProID';
+  qryPomocna.ParamByName('Kol').AsInteger := Kolicina;
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+  qryPomocna.ExecSQL;
+end;
+
+procedure TdmPKV.UcitajKorpu;
+begin
+  qryKorpa.Close;
+  qryKorpa.SQL.Text :=
+    'SELECT K.ID AS KorpaID, K.ProizvodID, K.Kolicina, ' +
+    '       P.Naziv, P.Cena, P.Tezina, P.SlikaPath ' +
+    'FROM Korpa K ' +
+    'INNER JOIN Proizvodi P ON P.ID = K.ProizvodID ' +
+    'WHERE K.KorisnikID = :KorID';
+  qryKorpa.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryKorpa.Open;
+end;
+
+procedure TdmPKV.IsprazniKorpu;
+begin
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'DELETE FROM Korpa WHERE KorisnikID = :KorID';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ExecSQL;
+end;
+
+function TdmPKV.UkupnaCenaKorpe: Double;
+var
+  q: TFDQuery;
+begin
+  Result := 0;
+  q := TFDQuery.Create(nil);
+  try
+    q.Connection := FDConnection;
+    q.SQL.Text :=
+      'SELECT SUM(K.Kolicina * P.Cena) AS Ukupno ' +
+      'FROM Korpa K ' +
+      'INNER JOIN Proizvodi P ON P.ID = K.ProizvodID ' +
+      'WHERE K.KorisnikID = :KorID';
+    q.ParamByName('KorID').AsInteger := CurrentUserID;
+    q.Open;
+    if not q.FieldByName('Ukupno').IsNull then
+      Result := q.FieldByName('Ukupno').AsFloat;
+  finally
+    q.Free;
+  end;
+end;
+
+function TdmPKV.BrojStavkiUKorpi: Integer;
+var
+  q: TFDQuery;
+begin
+  Result := 0;
+  q := TFDQuery.Create(nil);
+  try
+    q.Connection := FDConnection;
+    q.SQL.Text := 'SELECT COUNT(*) AS Br FROM Korpa WHERE KorisnikID = :KorID';
+    q.ParamByName('KorID').AsInteger := CurrentUserID;
+    q.Open;
+    Result := q.FieldByName('Br').AsInteger;
+  finally
+    q.Free;
+  end;
+end;
+
+// ============ OMILJENO ============
+
+procedure TdmPKV.DodajUOmiljeno(ProizvodID: Integer);
+begin
+  if CurrentUserID = 0 then Exit;
+
+  if JeUOmiljenom(ProizvodID) then Exit;
+
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'INSERT INTO Omiljeno (KorisnikID, ProizvodID) VALUES (:KorID, :ProID)';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+  qryPomocna.ExecSQL;
+end;
+
+procedure TdmPKV.IzbaciIzOmiljenog(ProizvodID: Integer);
+begin
+  qryPomocna.Close;
+  qryPomocna.SQL.Text := 'DELETE FROM Omiljeno WHERE KorisnikID = :KorID AND ProizvodID = :ProID';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('ProID').AsInteger := ProizvodID;
+  qryPomocna.ExecSQL;
+end;
+
+function TdmPKV.JeUOmiljenom(ProizvodID: Integer): Boolean;
+var
+  q: TFDQuery;
+begin
+  Result := False;
+  q := TFDQuery.Create(nil);
+  try
+    q.Connection := FDConnection;
+    q.SQL.Text := 'SELECT ID FROM Omiljeno WHERE KorisnikID = :KorID AND ProizvodID = :ProID';
+    q.ParamByName('KorID').AsInteger := CurrentUserID;
+    q.ParamByName('ProID').AsInteger := ProizvodID;
+    q.Open;
+    Result := not q.IsEmpty;
+  finally
+    q.Free;
+  end;
+end;
+
+procedure TdmPKV.UcitajOmiljeno;
+begin
+  qryOmiljeno.Close;
+  qryOmiljeno.SQL.Text :=
+    'SELECT O.ID AS OmiljenoID, O.ProizvodID, ' +
+    '       P.Naziv, P.Cena, P.Tezina, P.SlikaPath ' +
+    'FROM Omiljeno O ' +
+    'INNER JOIN Proizvodi P ON P.ID = O.ProizvodID ' +
+    'WHERE O.KorisnikID = :KorID';
+  qryOmiljeno.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryOmiljeno.Open;
+end;
+
+// ============ PORUDZBINE ============
+
+function TdmPKV.KreirajPorudzbinu(const NacinPlacanja: string; Dostava: Double): Integer;
+var
+  Ukupno: Double;
+  PorudzbinaID: Integer;
+  q: TFDQuery;
+begin
+  Result := 0;
+  Ukupno := UkupnaCenaKorpe + Dostava;
+
+  // 1. Kreiraj porudzbinu
+  qryPomocna.Close;
+  qryPomocna.SQL.Text :=
+    'INSERT INTO Porudzbine (KorisnikID, Status, NacinPlacanja, Dostava, Ukupno) ' +
+    'VALUES (:KorID, "Prihvacena", :Nacin, :Dost, :Uk)';
+  qryPomocna.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPomocna.ParamByName('Nacin').AsString := NacinPlacanja;
+  qryPomocna.ParamByName('Dost').AsFloat := Dostava;
+  qryPomocna.ParamByName('Uk').AsFloat := Ukupno;
+  qryPomocna.ExecSQL;
+
+  // 2. Uzmi ID nove porudzbine
+  q := TFDQuery.Create(nil);
+  try
+    q.Connection := FDConnection;
+    q.SQL.Text := 'SELECT last_insert_rowid() AS ID';
+    q.Open;
+    PorudzbinaID := q.FieldByName('ID').AsInteger;
+  finally
+    q.Free;
+  end;
+
+  // 3. Prebaci stavke iz korpe u stavke porudzbine
+  UcitajKorpu;
+  qryKorpa.First;
+  while not qryKorpa.Eof do
+  begin
+    qryPomocna.Close;
+    qryPomocna.SQL.Text :=
+      'INSERT INTO PorudzbinaStavke (PorudzbinaID, ProizvodID, Kolicina, Cena) ' +
+      'VALUES (:PorID, :ProID, :Kol, :Cena)';
+    qryPomocna.ParamByName('PorID').AsInteger := PorudzbinaID;
+    qryPomocna.ParamByName('ProID').AsInteger := qryKorpa.FieldByName('ProizvodID').AsInteger;
+    qryPomocna.ParamByName('Kol').AsInteger := qryKorpa.FieldByName('Kolicina').AsInteger;
+    qryPomocna.ParamByName('Cena').AsFloat := qryKorpa.FieldByName('Cena').AsFloat;
+    qryPomocna.ExecSQL;
+    qryKorpa.Next;
+  end;
+
+  // 4. Isprazni korpu
+  IsprazniKorpu;
+
+  Result := PorudzbinaID;
+end;
+
+procedure TdmPKV.UcitajPorudzbine;
+begin
+  qryPorudzbine.Close;
+  qryPorudzbine.SQL.Text :=
+    'SELECT ID, Datum, Status, NacinPlacanja, Dostava, Ukupno ' +
+    'FROM Porudzbine WHERE KorisnikID = :KorID ORDER BY Datum DESC';
+  qryPorudzbine.ParamByName('KorID').AsInteger := CurrentUserID;
+  qryPorudzbine.Open;
+end;
+
+procedure TdmPKV.UcitajStavkePorudzbine(PorudzbinaID: Integer);
+begin
+  qryPomocna.Close;
+  qryPomocna.SQL.Text :=
+    'SELECT PS.Kolicina, PS.Cena, P.Naziv, P.Tezina, P.SlikaPath ' +
+    'FROM PorudzbinaStavke PS ' +
+    'INNER JOIN Proizvodi P ON P.ID = PS.ProizvodID ' +
+    'WHERE PS.PorudzbinaID = :PorID';
+  qryPomocna.ParamByName('PorID').AsInteger := PorudzbinaID;
+  qryPomocna.Open;
+end;
+
+end.

@@ -1,0 +1,72 @@
+object frmNeuspesnaPorudzbina: TfrmNeuspesnaPorudzbina
+  Left = 0
+  Top = 0
+  Caption = 'Form7'
+  ClientHeight = 600
+  ClientWidth = 412
+  Fill.Color = xFF333333
+  Fill.Kind = Solid
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnShow = FormShow
+  DesignerMasterStyle = 0
+  object layCentar: TLayout
+    Align = Client
+    Size.Width = 412.000000000000000000
+    Size.Height = 600.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object recIkona: TRectangle
+      Fill.Color = xFFFCE4EC
+      Position.X = 137.000000000000000000
+      Position.Y = 200.000000000000000000
+      Size.Width = 100.000000000000000000
+      Size.Height = 100.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+      XRadius = 50.000000000000000000
+      YRadius = 50.000000000000000000
+      object lblIkona: TLabel
+        Align = Client
+        StyledSettings = [Family, FontColor]
+        Size.Width = 100.000000000000000000
+        Size.Height = 100.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.Size = 35.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        TextSettings.HorzAlign = Center
+        Text = '!'
+        TabOrder = 0
+      end
+    end
+    object lblPoruka: TLabel
+      StyledSettings = [Family]
+      Position.X = 40.000000000000000000
+      Position.Y = 330.000000000000000000
+      Size.Width = 295.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 15.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.FontColor = claWhite
+      TextSettings.HorzAlign = Center
+      Text = 'Ups! Neuspela porudzbina'
+      TabOrder = 1
+    end
+    object btnNazad: TButton
+      StyledSettings = [Family, FontColor]
+      Position.X = 50.000000000000000000
+      Position.Y = 410.000000000000000000
+      Size.Width = 275.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 2
+      Text = 'NAZAD'
+      TextSettings.Font.Size = 15.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = btnNazadClick
+    end
+  end
+end

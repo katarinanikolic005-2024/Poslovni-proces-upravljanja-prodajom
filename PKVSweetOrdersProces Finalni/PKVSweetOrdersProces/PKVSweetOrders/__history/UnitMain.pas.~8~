@@ -1,0 +1,367 @@
+unit UnitMain;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  FMX.StdCtrls, FMX.Controls.Presentation, FMX.Edit, FMX.Layouts, FMX.Objects;
+
+type
+  TfrmMain = class(TForm)
+    vsMain: TVertScrollBox;
+    layHeader: TLayout;
+    recLogo: TRectangle;
+    lblLogoTekst: TLabel;
+    lblLokacija: TLabel;
+    edtSearch: TEdit;
+    recBanner: TRectangle;
+    lblBannerTekst: TLabel;
+    lblBannerOpis: TLabel;
+    layEksHeader: TLayout;
+    lblEkskluzivna: TLabel;
+    lblVidiSveEks: TLabel;
+    hsEkskluzivna: THorzScrollBox;
+    layPopHeader: TLayout;
+    lblPopularno: TLabel;
+    lblVidiSvePop: TLabel;
+    hsPopularno: THorzScrollBox;
+    laySlatkiHeader: TLayout;
+    lblSlatkiSto: TLabel;
+    hsSlatkiSto: THorzScrollBox;
+    layBottom: TLayout;
+    sbtnPocetna: TSpeedButton;
+    sbtnProizvodi: TSpeedButton;
+    sbtnKorpa: TSpeedButton;
+    sbtnOmiljeno: TSpeedButton;
+    sbtnProfil: TSpeedButton;
+    procedure FormCreate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure sbtnKorpaClick(Sender: TObject);
+    procedure sbtnOmiljenoClick(Sender: TObject);
+    procedure sbtnProfilClick(Sender: TObject);
+    procedure sbtnProizvodiClick(Sender: TObject);
+    procedure sbtnPocetnaClick(Sender: TObject);
+    procedure lblVidiSveEksClick(Sender: TObject);
+    procedure lblVidiSvePopClick(Sender: TObject);
+  private
+    procedure UcitajSekciju(const Kategorija: string;
+      Kontejner: THorzScrollBox);
+    procedure NapraviKarticu(Kontejner: THorzScrollBox; ProizvodID: Integer;
+      const Naziv, Tezina, Kategorija: string; Cena: Double);
+    procedure DugmePlusClick(Sender: TObject);
+  public
+    { Public declarations }
+  end;
+
+var
+  frmMain: TfrmMain;
+
+implementation
+
+{$R *.fmx}
+
+uses
+  UnitDataModule, UnitKorpa, UnitOmiljeno, UnitProfil, UnitProizvodi;
+
+// ================================================================
+// INICIJALIZACIJA
+// ================================================================
+
+procedure TfrmMain.FormCreate(Sender: TObject);
+begin
+  recLogo.Fill.Color  := $FFE91E63;
+  recLogo.Stroke.Kind := TBrushKind.None;
+  recLogo.XRadius     := 22;
+  recLogo.YRadius     := 22;
+  lblLogoTekst.Text   := 'PKV';
+  lblLogoTekst.TextSettings.FontColor  := TAlphaColors.White;
+  lblLogoTekst.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblLogoTekst.StyledSettings := lblLogoTekst.StyledSettings
+    - [TStyledSetting.FontColor, TStyledSetting.Style];
+
+  lblLokacija.Text := 'Kragujevac, Srbija';
+  lblLokacija.TextSettings.FontColor := TAlphaColors.Gray;
+  lblLokacija.StyledSettings := lblLokacija.StyledSettings
+    - [TStyledSetting.FontColor];
+
+  edtSearch.TextPrompt := 'Pretrazi...';
+
+  recBanner.Fill.Color  := $FFE91E63;
+  recBanner.Stroke.Kind := TBrushKind.None;
+  recBanner.XRadius     := 14;
+  recBanner.YRadius     := 14;
+  lblBannerTekst.Text   := 'Il Dolce Far Niente';
+  lblBannerTekst.TextSettings.FontColor  := TAlphaColors.White;
+  lblBannerTekst.TextSettings.Font.Style := [TFontStyle.fsItalic, TFontStyle.fsBold];
+  lblBannerTekst.TextSettings.Font.Size  := 20;
+  lblBannerTekst.StyledSettings := lblBannerTekst.StyledSettings
+    - [TStyledSetting.FontColor, TStyledSetting.Style, TStyledSetting.Size];
+  lblBannerOpis.Text := 'Slatka uzivanja za svaki dan';
+  lblBannerOpis.TextSettings.FontColor := $FFFCE4EC;
+  lblBannerOpis.StyledSettings := lblBannerOpis.StyledSettings
+    - [TStyledSetting.FontColor];
+
+  lblEkskluzivna.Text := 'Ekskluzivna ponuda';
+  lblEkskluzivna.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblEkskluzivna.TextSettings.Font.Size  := 16;
+  lblEkskluzivna.StyledSettings := lblEkskluzivna.StyledSettings
+    - [TStyledSetting.Style, TStyledSetting.Size];
+  lblVidiSveEks.Text := 'vidi sve >';
+  lblVidiSveEks.TextSettings.FontColor := $FFE91E63;
+  lblVidiSveEks.StyledSettings := lblVidiSveEks.StyledSettings
+    - [TStyledSetting.FontColor];
+
+  lblPopularno.Text := 'Popularno';
+  lblPopularno.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblPopularno.TextSettings.Font.Size  := 16;
+  lblPopularno.StyledSettings := lblPopularno.StyledSettings
+    - [TStyledSetting.Style, TStyledSetting.Size];
+  lblVidiSvePop.Text := 'vidi sve >';
+  lblVidiSvePop.TextSettings.FontColor := $FFE91E63;
+  lblVidiSvePop.StyledSettings := lblVidiSvePop.StyledSettings
+    - [TStyledSetting.FontColor];
+
+  lblSlatkiSto.Text := 'Slatki sto';
+  lblSlatkiSto.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblSlatkiSto.TextSettings.Font.Size  := 16;
+  lblSlatkiSto.StyledSettings := lblSlatkiSto.StyledSettings
+    - [TStyledSetting.Style, TStyledSetting.Size];
+end;
+
+procedure TfrmMain.FormShow(Sender: TObject);
+begin
+  UcitajSekciju('', hsEkskluzivna);
+  UcitajSekciju('', hsPopularno);
+  UcitajSekciju('', hsSlatkiSto);
+end;
+
+// ================================================================
+// UCITAJ SEKCIJU IZ BAZE
+// ================================================================
+
+procedure TfrmMain.UcitajSekciju(const Kategorija: string;
+  Kontejner: THorzScrollBox);
+var
+  I: Integer;
+begin
+  // Obrisi stare kartice
+  for I := Kontejner.Content.ChildrenCount - 1 downto 0 do
+    Kontejner.Content.Children[I].Free;
+
+  // Ucitaj iz baze
+  dmPKV.UcitajProizvode(Kategorija);
+  dmPKV.qryProizvodi.First;
+  while not dmPKV.qryProizvodi.Eof do
+  begin
+    NapraviKarticu(
+      Kontejner,
+      dmPKV.qryProizvodi.FieldByName('ID').AsInteger,
+      dmPKV.qryProizvodi.FieldByName('Naziv').AsString,
+      dmPKV.qryProizvodi.FieldByName('Tezina').AsString,
+      dmPKV.qryProizvodi.FieldByName('Kategorija').AsString,
+      dmPKV.qryProizvodi.FieldByName('Cena').AsFloat
+    );
+    dmPKV.qryProizvodi.Next;
+  end;
+end;
+
+// ================================================================
+// NAPRAVI KARTICU (horizontalna kartica sa slikom gore)
+// ================================================================
+
+procedure TfrmMain.NapraviKarticu(Kontejner: THorzScrollBox; ProizvodID: Integer;
+  const Naziv, Tezina, Kategorija: string; Cena: Double);
+var
+  Kartica:   TRectangle;
+  recSlika:  TRectangle;
+  recBadge:  TRectangle;
+  lblBadge:  TLabel;
+  lblNaziv:  TLabel;
+  lblTezina: TLabel;
+  layDno:    TLayout;
+  lblCena:   TLabel;
+  btnPlus:   TButton;
+begin
+  // Bela kartica sa zaobljenim ivicama
+  Kartica := TRectangle.Create(Kontejner);
+  Kartica.Parent  := Kontejner;
+  Kartica.Align   := TAlignLayout.Left;
+  Kartica.Width   := 150;
+  Kartica.Height  := 220;
+  Kartica.Margins.Left   := 10;
+  Kartica.Margins.Right  := 4;
+  Kartica.Margins.Top    := 8;
+  Kartica.Margins.Bottom := 8;
+  Kartica.Fill.Color   := TAlphaColors.White;
+  Kartica.Stroke.Color := $FFEEEEEE;
+  Kartica.XRadius      := 14;
+  Kartica.YRadius      := 14;
+
+  // Roze slika gore
+  recSlika := TRectangle.Create(Kartica);
+  recSlika.Parent := Kartica;
+  recSlika.Align  := TAlignLayout.Top;
+  recSlika.Height := 118;
+  recSlika.Margins.Left   := 8;
+  recSlika.Margins.Right  := 8;
+  recSlika.Margins.Top    := 8;
+  recSlika.Fill.Color     := $FFFCE4EC;
+  recSlika.Stroke.Kind    := TBrushKind.None;
+  recSlika.XRadius        := 10;
+  recSlika.YRadius        := 10;
+
+  // Badge gore-levo na slici (kategorija: Torte, Kolaci...)
+  if Kategorija <> '' then
+  begin
+    recBadge := TRectangle.Create(recSlika);
+    recBadge.Parent     := recSlika;
+    recBadge.Position.X := 6;
+    recBadge.Position.Y := 6;
+    recBadge.Width      := 80;
+    recBadge.Height     := 22;
+    recBadge.Fill.Color  := $FFE91E63;
+    recBadge.Stroke.Kind := TBrushKind.None;
+    recBadge.XRadius    := 11;
+    recBadge.YRadius    := 11;
+    lblBadge := TLabel.Create(recBadge);
+    lblBadge.Parent := recBadge;
+    lblBadge.Align  := TAlignLayout.Client;
+    lblBadge.Text   := Kategorija;
+    lblBadge.TextSettings.FontColor := TAlphaColors.White;
+    lblBadge.TextSettings.Font.Size := 10;
+    lblBadge.TextSettings.HorzAlign := TTextAlign.Center;
+    lblBadge.StyledSettings := lblBadge.StyledSettings
+      - [TStyledSetting.FontColor, TStyledSetting.Size];
+  end;
+
+  // Naziv
+  lblNaziv := TLabel.Create(Kartica);
+  lblNaziv.Parent := Kartica;
+  lblNaziv.Align  := TAlignLayout.Top;
+  lblNaziv.Height := 22;
+  lblNaziv.Text   := Naziv;
+  lblNaziv.Margins.Left := 10;
+  lblNaziv.Margins.Top  := 8;
+  lblNaziv.TextSettings.Font.Size  := 13;
+  lblNaziv.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblNaziv.TextSettings.WordWrap   := False;
+  lblNaziv.StyledSettings := lblNaziv.StyledSettings
+    - [TStyledSetting.Style, TStyledSetting.Size];
+
+  // Tezina
+  lblTezina := TLabel.Create(Kartica);
+  lblTezina.Parent := Kartica;
+  lblTezina.Align  := TAlignLayout.Top;
+  lblTezina.Height := 18;
+  lblTezina.Text   := Tezina;
+  lblTezina.Margins.Left := 10;
+  lblTezina.Margins.Top  := 2;
+  lblTezina.TextSettings.Font.Size  := 10;
+  lblTezina.TextSettings.FontColor  := TAlphaColors.Gray;
+  lblTezina.StyledSettings := lblTezina.StyledSettings
+    - [TStyledSetting.Size, TStyledSetting.FontColor];
+
+  // Dno kartice: cena levo, + desno
+  layDno := TLayout.Create(Kartica);
+  layDno.Parent := Kartica;
+  layDno.Align  := TAlignLayout.Top;
+  layDno.Height := 40;
+  layDno.Margins.Top := 4;
+
+  lblCena := TLabel.Create(layDno);
+  lblCena.Parent := layDno;
+  lblCena.Align  := TAlignLayout.Left;
+  lblCena.Width  := 88;
+  lblCena.Text   := FormatFloat('#,##0', Cena) + ' din';
+  lblCena.Margins.Left := 10;
+  lblCena.TextSettings.Font.Size  := 12;
+  lblCena.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblCena.TextSettings.FontColor  := $FF333333;
+  lblCena.StyledSettings := lblCena.StyledSettings
+    - [TStyledSetting.Style, TStyledSetting.Size, TStyledSetting.FontColor];
+
+  btnPlus := TButton.Create(layDno);
+  btnPlus.Parent  := layDno;
+  btnPlus.Align   := TAlignLayout.Right;
+  btnPlus.Width   := 36;
+  btnPlus.Height  := 36;
+  btnPlus.Margins.Right  := 8;
+  btnPlus.Margins.Bottom := 2;
+  btnPlus.Text    := '+';
+  btnPlus.TextSettings.Font.Size  := 20;
+  btnPlus.TextSettings.FontColor  := TAlphaColors.White;
+  btnPlus.StyledSettings := btnPlus.StyledSettings
+    - [TStyledSetting.Size, TStyledSetting.FontColor];
+  btnPlus.Tag     := ProizvodID;
+  btnPlus.OnClick := DugmePlusClick;
+end;
+
+// ================================================================
+// DUGME + KLIK
+// ================================================================
+
+procedure TfrmMain.DugmePlusClick(Sender: TObject);
+begin
+  if not (Sender is TButton) then Exit;
+  if dmPKV.CurrentUserID = 0 then
+  begin
+    ShowMessage('Prvo se morate prijaviti!');
+    Exit;
+  end;
+  dmPKV.DodajUKorpu(TButton(Sender).Tag, 1);
+  ShowMessage('Proizvod je dodat u korpu!');
+end;
+
+// ================================================================
+// NAVIGACIJA
+// ================================================================
+
+procedure TfrmMain.lblVidiSveEksClick(Sender: TObject);
+begin
+  sbtnProizvodiClick(nil);
+end;
+
+procedure TfrmMain.lblVidiSvePopClick(Sender: TObject);
+begin
+  sbtnProizvodiClick(nil);
+end;
+
+procedure TfrmMain.sbtnPocetnaClick(Sender: TObject);
+begin
+  FormShow(nil);
+end;
+
+procedure TfrmMain.sbtnProizvodiClick(Sender: TObject);
+begin
+  if not Assigned(frmProizvodi) then
+    Application.CreateForm(TfrmProizvodi, frmProizvodi);
+  frmProizvodi.Show;
+  Self.Hide;
+end;
+
+procedure TfrmMain.sbtnKorpaClick(Sender: TObject);
+begin
+  if not Assigned(frmKorpa) then
+    Application.CreateForm(TfrmKorpa, frmKorpa);
+  frmKorpa.Show;
+  Self.Hide;
+end;
+
+procedure TfrmMain.sbtnOmiljenoClick(Sender: TObject);
+begin
+  if not Assigned(frmOmiljeno) then
+    Application.CreateForm(TfrmOmiljeno, frmOmiljeno);
+  frmOmiljeno.Show;
+  Self.Hide;
+end;
+
+procedure TfrmMain.sbtnProfilClick(Sender: TObject);
+begin
+  if not Assigned(frmProfil) then
+    Application.CreateForm(TfrmProfil, frmProfil);
+  frmProfil.Show;
+  Self.Hide;
+end;
+
+end.

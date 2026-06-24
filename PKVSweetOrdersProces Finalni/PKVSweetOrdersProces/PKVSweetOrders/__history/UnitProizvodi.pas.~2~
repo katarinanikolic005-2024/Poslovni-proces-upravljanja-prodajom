@@ -1,0 +1,36 @@
+unit UnitProizvodi;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Layouts,
+  FMX.StdCtrls, FMX.Controls.Presentation, FMX.Edit;
+
+type
+  TfrmProizvodi = class(TForm)
+    layHeader: TLayout;
+    btnNazad: TSpeedButton;
+    lblNaslov: TLabel;
+    layNav: TLayout;
+    sbtnKorpa: TSpeedButton;
+    sbtnOmiljeno: TSpeedButton;
+    sbtnPocetna: TSpeedButton;
+    sbtnProfil: TSpeedButton;
+    sbtnProizvodi: TSpeedButton;
+    vsProizvodi: TVertScrollBox;
+    edtPretraga: TEdit;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmProizvodi: TfrmProizvodi;
+
+implementation
+
+{$R *.fmx}
+
+end.

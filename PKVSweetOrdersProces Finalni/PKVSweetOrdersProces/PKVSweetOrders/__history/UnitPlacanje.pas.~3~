@@ -1,0 +1,53 @@
+unit UnitPlacanje;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Layouts,
+  FMX.StdCtrls, FMX.Controls.Presentation, FMX.Objects;
+
+type
+  TfrmPlacanje = class(TForm)
+    layHeader: TLayout;
+    btnNazad: TSpeedButton;
+    lblNaslov: TLabel;
+    vsStavke: TVertScrollBox;
+    lblLokacija: TLabel;
+    layIsporuka: TLayout;
+    recIsporuka: TRectangle;
+    lblIsporukaHeader: TLabel;
+    recPreuzimanje: TRectangle;
+    lblPreuzimanje: TLabel;
+    lblPreuzimanjeOpis: TLabel;
+    recDostava: TRectangle;
+    lblDostava: TLabel;
+    lblDostavaOpis: TLabel;
+    layPlacanje: TLayout;
+    recPlacanje: TRectangle;
+    lblPlacanjeHeader: TLabel;
+    recGotovina: TRectangle;
+    lblGotovina: TLabel;
+    recKartica: TRectangle;
+    lblKartica: TLabel;
+    laySummary: TLayout;
+    recSummary: TRectangle;
+    lblDostavaLabel: TLabel;
+    lblDostavaVrednost: TLabel;
+    lblUkupnoLabel: TLabel;
+    Label4: TLabel;
+    btnPotvrda: TButton;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmPlacanje: TfrmPlacanje;
+
+implementation
+
+{$R *.fmx}
+
+end.

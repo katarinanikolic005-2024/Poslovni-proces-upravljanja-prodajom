@@ -1,0 +1,117 @@
+object frmProizvodi: TfrmProizvodi
+  Left = 0
+  Top = 0
+  Caption = 'Form2'
+  ClientHeight = 600
+  ClientWidth = 412
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnShow = FormShow
+  DesignerMasterStyle = 0
+  object layHeader: TLayout
+    Align = Top
+    Size.Width = 412.000000000000000000
+    Size.Height = 50.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object btnNazad: TSpeedButton
+      Align = Left
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 48.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      Text = '<'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = btnNazadClick
+    end
+    object lblNaslov: TLabel
+      Align = Client
+      StyledSettings = [Family, Size, FontColor]
+      Size.Width = 364.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Center
+      Text = 'Proizvodi'
+      TabOrder = 1
+    end
+  end
+  object layNav: TLayout
+    Align = Bottom
+    Position.Y = 540.000000000000000000
+    Size.Width = 412.000000000000000000
+    Size.Height = 60.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object sbtnKorpa: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 168.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Korpa'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = sbtnKorpaClick
+    end
+    object sbtnOmiljeno: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 239.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Omiljeno'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = sbtnOmiljenoClick
+    end
+    object sbtnPocetna: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 8.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Pocetna'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = sbtnPocetnaClick
+    end
+    object sbtnProfil: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 323.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Profil'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+      OnClick = sbtnProfilClick
+    end
+    object sbtnProizvodi: TSpeedButton
+      StyledSettings = [Family, Size, FontColor]
+      Position.X = 96.000000000000000000
+      Position.Y = 24.000000000000000000
+      Text = 'Proizvodi'
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.Trimming = None
+    end
+  end
+  object edtPretraga: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    Align = Top
+    TabOrder = 3
+    Position.Y = 50.000000000000000000
+    Margins.Left = 12.000000000000000000
+    Margins.Top = 6.000000000000000000
+    Margins.Right = 12.000000000000000000
+    Margins.Bottom = 6.000000000000000000
+    TextPrompt = 'Pretraga...'
+    Size.Width = 388.000000000000000000
+    Size.Height = 32.000000000000000000
+    Size.PlatformDefault = False
+    OnChangeTracking = edtPretragaChangeTracking
+  end
+  object vsProizvodi: TVertScrollBox
+    Align = Client
+    Size.Width = 412.000000000000000000
+    Size.Height = 446.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    Viewport.Width = 412.000000000000000000
+    Viewport.Height = 446.000000000000000000
+  end
+end

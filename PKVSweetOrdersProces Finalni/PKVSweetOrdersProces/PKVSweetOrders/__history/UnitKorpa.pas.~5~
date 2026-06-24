@@ -1,0 +1,292 @@
+unit UnitKorpa;
+
+interface
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
+  FMX.StdCtrls, FMX.Controls.Presentation, FMX.Edit, FMX.Layouts, FMX.Objects;
+
+type
+  TfrmKorpa = class(TForm)
+    layHeader: TLayout;
+    btnNazad: TSpeedButton;
+    lblNaslov: TLabel;
+    vsStavke: TVertScrollBox;
+    layDno: TLayout;
+    btnNaruci: TButton;
+    layNav: TLayout;
+    sbtnPocetna: TSpeedButton;
+    sbtnProizvodi: TSpeedButton;
+    sbtnKorpa: TSpeedButton;
+    sbtnOmiljeno: TSpeedButton;
+    sbtnProfil: TSpeedButton;
+    procedure FormShow(Sender: TObject);
+    procedure btnNazadClick(Sender: TObject);
+    procedure btnNaruciClick(Sender: TObject);
+    procedure sbtnPocetnaClick(Sender: TObject);
+    procedure sbtnOmiljenoClick(Sender: TObject);
+    procedure sbtnProfilClick(Sender: TObject);
+    procedure sbtnProizvodiClick(Sender: TObject);
+  private
+    procedure UcitajStavke;
+    procedure NapraviStavkuKorpe(ProizvodID: Integer; const Naziv, Tezina: string;
+      Cena: Double; Kolicina: Integer);
+    procedure DugmeMinusClick(Sender: TObject);
+    procedure DugmePlusClick(Sender: TObject);
+    procedure DugmeObrisiClick(Sender: TObject);
+  public
+    { Public declarations }
+  end;
+
+var
+  frmKorpa: TfrmKorpa;
+
+implementation
+
+{$R *.fmx}
+
+uses
+  UnitDataModule, UnitMain, UnitOmiljeno, UnitProfil, UnitProizvodi, UnitPlacanje;
+
+procedure TfrmKorpa.FormShow(Sender: TObject);
+begin
+  lblNaslov.Text := 'Moja korpa';
+  UcitajStavke;
+end;
+
+procedure TfrmKorpa.UcitajStavke;
+var
+  I: Integer;
+begin
+  // Obrisi sve stare stavke iz scroll-boxa
+  for I := vsStavke.Content.ChildrenCount - 1 downto 0 do
+    vsStavke.Content.Children[I].Free;
+
+  dmPKV.UcitajKorpu;
+
+  if dmPKV.qryKorpa.IsEmpty then
+  begin
+    btnNaruci.Enabled := False;
+    btnNaruci.Text := 'Korpa je prazna';
+    Exit;
+  end;
+
+  btnNaruci.Enabled := True;
+  btnNaruci.Text := 'Idi na naplatu - ' +
+                    FormatFloat('#,##0', dmPKV.UkupnaCenaKorpe) + ' din';
+
+  dmPKV.qryKorpa.First;
+  while not dmPKV.qryKorpa.Eof do
+  begin
+    NapraviStavkuKorpe(
+      dmPKV.qryKorpa.FieldByName('ProizvodID').AsInteger,
+      dmPKV.qryKorpa.FieldByName('Naziv').AsString,
+      dmPKV.qryKorpa.FieldByName('Tezina').AsString,
+      dmPKV.qryKorpa.FieldByName('Cena').AsFloat,
+      dmPKV.qryKorpa.FieldByName('Kolicina').AsInteger
+    );
+    dmPKV.qryKorpa.Next;
+  end;
+end;
+
+procedure TfrmKorpa.NapraviStavkuKorpe(ProizvodID: Integer;
+  const Naziv, Tezina: string; Cena: Double; Kolicina: Integer);
+var
+  Red: TRectangle;
+  Slika: TRectangle;
+  lblNaziv, lblTezina, lblCena, lblKolicina: TLabel;
+  btnMinus, btnPlus, btnObrisi: TButton;
+begin
+  // Glavni red stavke
+  Red := TRectangle.Create(vsStavke);
+  Red.Parent := vsStavke;
+  Red.Align  := TAlignLayout.Top;
+  Red.Height := 90;
+  Red.Margins.Left   := 10;
+  Red.Margins.Right  := 10;
+  Red.Margins.Top    := 5;
+  Red.Margins.Bottom := 5;
+  Red.Fill.Color   := TAlphaColors.White;
+  Red.Stroke.Color := $FFEEEEEE;
+  Red.XRadius := 10;
+  Red.YRadius := 10;
+
+  // Slika (mesto za sliku)
+  Slika := TRectangle.Create(Red);
+  Slika.Parent := Red;
+  Slika.Align  := TAlignLayout.Left;
+  Slika.Width  := 70;
+  Slika.Margins.Left   := 8;
+  Slika.Margins.Top    := 8;
+  Slika.Margins.Bottom := 8;
+  Slika.Fill.Color := $FFFCE4EC;
+  Slika.Stroke.Kind := TBrushKind.None;
+  Slika.XRadius := 6;
+  Slika.YRadius := 6;
+
+  // Naziv
+  lblNaziv := TLabel.Create(Red);
+  lblNaziv.Parent := Red;
+  lblNaziv.Position.X := 90;
+  lblNaziv.Position.Y := 10;
+  lblNaziv.Width  := 150;
+  lblNaziv.Height := 22;
+  lblNaziv.Text := Naziv;
+  lblNaziv.TextSettings.Font.Size := 14;
+  lblNaziv.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblNaziv.StyledSettings := lblNaziv.StyledSettings - [TStyledSetting.Style, TStyledSetting.Size];
+
+  // Tezina
+  lblTezina := TLabel.Create(Red);
+  lblTezina.Parent := Red;
+  lblTezina.Position.X := 90;
+  lblTezina.Position.Y := 32;
+  lblTezina.Width  := 100;
+  lblTezina.Height := 18;
+  lblTezina.Text := Tezina;
+  lblTezina.TextSettings.Font.Size := 11;
+  lblTezina.TextSettings.FontColor := TAlphaColors.Gray;
+  lblTezina.StyledSettings := lblTezina.StyledSettings - [TStyledSetting.Size, TStyledSetting.FontColor];
+
+  // Cena
+  lblCena := TLabel.Create(Red);
+  lblCena.Parent := Red;
+  lblCena.Position.X := 90;
+  lblCena.Position.Y := 55;
+  lblCena.Width  := 100;
+  lblCena.Height := 22;
+  lblCena.Text := FormatFloat('#,##0', Cena * Kolicina) + ' din';
+  lblCena.TextSettings.Font.Size := 13;
+  lblCena.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblCena.StyledSettings := lblCena.StyledSettings - [TStyledSetting.Style, TStyledSetting.Size];
+
+  // Dugme -
+  btnMinus := TButton.Create(Red);
+  btnMinus.Parent := Red;
+  btnMinus.Position.X := Red.Width - 110;
+  btnMinus.Position.Y := 30;
+  btnMinus.Width  := 28;
+  btnMinus.Height := 28;
+  btnMinus.Text := '-';
+  btnMinus.Tag := ProizvodID;
+  btnMinus.OnClick := DugmeMinusClick;
+
+  // Kolicina
+  lblKolicina := TLabel.Create(Red);
+  lblKolicina.Parent := Red;
+  lblKolicina.Position.X := Red.Width - 80;
+  lblKolicina.Position.Y := 32;
+  lblKolicina.Width  := 30;
+  lblKolicina.Height := 24;
+  lblKolicina.Text := IntToStr(Kolicina);
+  lblKolicina.TextSettings.HorzAlign := TTextAlign.Center;
+  lblKolicina.TextSettings.Font.Size := 14;
+  lblKolicina.TextSettings.Font.Style := [TFontStyle.fsBold];
+  lblKolicina.StyledSettings := lblKolicina.StyledSettings - [TStyledSetting.Style, TStyledSetting.Size];
+
+  // Dugme +
+  btnPlus := TButton.Create(Red);
+  btnPlus.Parent := Red;
+  btnPlus.Position.X := Red.Width - 50;
+  btnPlus.Position.Y := 30;
+  btnPlus.Width  := 28;
+  btnPlus.Height := 28;
+  btnPlus.Text := '+';
+  btnPlus.Tag := ProizvodID;
+  btnPlus.OnClick := DugmePlusClick;
+
+  // Dugme obrisi (X)
+  btnObrisi := TButton.Create(Red);
+  btnObrisi.Parent := Red;
+  btnObrisi.Position.X := Red.Width - 30;
+  btnObrisi.Position.Y := 5;
+  btnObrisi.Width  := 25;
+  btnObrisi.Height := 25;
+  btnObrisi.Text := 'X';
+  btnObrisi.Tag := ProizvodID;
+  btnObrisi.OnClick := DugmeObrisiClick;
+end;
+
+procedure TfrmKorpa.DugmePlusClick(Sender: TObject);
+begin
+  if not (Sender is TButton) then Exit;
+  dmPKV.DodajUKorpu(TButton(Sender).Tag, 1);
+  UcitajStavke;
+end;
+
+procedure TfrmKorpa.DugmeMinusClick(Sender: TObject);
+var
+  ProizvodID: Integer;
+  TrenutnaKolicina: Integer;
+begin
+  if not (Sender is TButton) then Exit;
+  ProizvodID := TButton(Sender).Tag;
+
+  // Procitaj koja je trenutna kolicina iz baze
+  dmPKV.qryPomocna.Close;
+  dmPKV.qryPomocna.SQL.Text :=
+    'SELECT Kolicina FROM Korpa WHERE KorisnikID = :K AND ProizvodID = :P';
+  dmPKV.qryPomocna.ParamByName('K').AsInteger := dmPKV.CurrentUserID;
+  dmPKV.qryPomocna.ParamByName('P').AsInteger := ProizvodID;
+  dmPKV.qryPomocna.Open;
+  if dmPKV.qryPomocna.IsEmpty then Exit;
+
+  TrenutnaKolicina := dmPKV.qryPomocna.FieldByName('Kolicina').AsInteger;
+  dmPKV.PromeniKolicinuUKorpi(ProizvodID, TrenutnaKolicina - 1);
+  UcitajStavke;
+end;
+
+procedure TfrmKorpa.DugmeObrisiClick(Sender: TObject);
+begin
+  if not (Sender is TButton) then Exit;
+  dmPKV.IzbaciIzKorpe(TButton(Sender).Tag);
+  UcitajStavke;
+end;
+
+procedure TfrmKorpa.btnNazadClick(Sender: TObject);
+begin
+  frmMain.Show;
+  Self.Hide;
+end;
+
+procedure TfrmKorpa.btnNaruciClick(Sender: TObject);
+begin
+  if not Assigned(frmPlacanje) then
+    Application.CreateForm(TfrmPlacanje, frmPlacanje);
+  frmPlacanje.Show;
+  Self.Hide;
+end;
+
+// donji meni
+procedure TfrmKorpa.sbtnPocetnaClick(Sender: TObject);
+begin
+  frmMain.Show;
+  Self.Hide;
+end;
+
+procedure TfrmKorpa.sbtnProizvodiClick(Sender: TObject);
+begin
+  if not Assigned(frmProizvodi) then
+    Application.CreateForm(TfrmProizvodi, frmProizvodi);
+  frmProizvodi.Show;
+  Self.Hide;
+end;
+
+procedure TfrmKorpa.sbtnOmiljenoClick(Sender: TObject);
+begin
+  if not Assigned(frmOmiljeno) then
+    Application.CreateForm(TfrmOmiljeno, frmOmiljeno);
+  frmOmiljeno.Show;
+  Self.Hide;
+end;
+
+procedure TfrmKorpa.sbtnProfilClick(Sender: TObject);
+begin
+  if not Assigned(frmProfil) then
+    Application.CreateForm(TfrmProfil, frmProfil);
+  frmProfil.Show;
+  Self.Hide;
+end;
+
+end.
